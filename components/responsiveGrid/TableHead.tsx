@@ -1,3 +1,4 @@
+// @ts-nocheck -- vendored from PortalJS Cloud default template; kept as-is
 import { useResourceData } from "./DataProvider";
 import TableHeadCell from "./TableHeadCell";
 

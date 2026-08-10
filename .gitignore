@@ -1,36 +1,19 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
-
-# dependencies
-/node_modules
-/.pnp
-.pnp.js
-
-# testing
-/coverage
-
-# next.js
-/.next/
-/out/
-
-# production
-/build
-
-# misc
-.DS_Store
-*.pem
-
-# debug
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-
-# local env files
-.env*.local
+node_modules/
+.next/
 .env
+.env.local
+out/
 
-# vercel
+# Generated DCAT harvest document (npm run generate:dcat → predev/prebuild)
+public/catalog.jsonld
+
+# TypeScript incremental build cache
+*.tsbuildinfo
+.gstack/
+
+# Vercel project linkage (local only)
 .vercel
 
-# typescript
-*.tsbuildinfo
-next-env.d.ts
+# Local agent scaffolding (not tracked for now)
+.agents/
+.claude/

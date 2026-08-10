@@ -1,3 +1,4 @@
+// @ts-nocheck -- vendored from PortalJS Cloud default template; kept as-is
 import { useEffect, useRef } from "react";
 import { useResourceData } from "./DataProvider";
 import TableColumnValue from "./TableColValue";

@@ -1,3 +1,4 @@
+// @ts-nocheck -- vendored from PortalJS Cloud default template; kept as-is
 import Slider from "rc-slider";
 import { sortConfigProps, useResourceData } from "./DataProvider";
 import { isValidDate } from "./utils";

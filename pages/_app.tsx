@@ -1,71 +1,39 @@
-import "@portaljs/components/styles.css";
-import "@/styles/globals.scss";
-import "@/styles/tabs.scss";
+import '../styles/globals.css'
+import 'leaflet/dist/leaflet.css'
+import type { AppProps } from 'next/app'
+import { Hanken_Grotesk, Newsreader } from 'next/font/google'
+import Layout from '../components/Layout'
+import QuerylessAssistant from '../components/queryless/QuerylessAssistant'
 
-import type { AppProps } from "next/app";
-import { DefaultSeo } from "next-seo";
+// Type system mirrors vitalstrategies.org: a Tiempos serif for BODY COPY and headlines,
+// with a geometric sans (Larsseit) for chrome — labels, CTAs, table headers. Both are
+// licensed, so this uses the closest open substitutes: Newsreader for the serif and
+// Hanken Grotesk for the sans. Self-hosted at build time by next/font (no external
+// request, no layout shift), exposed as the CSS variables Tailwind's fontFamily reads.
+const sans = Hanken_Grotesk({ subsets: ['latin'], variable: '--font-sans', display: 'swap' })
+// The serif is the BODY face, not just the headline face: their stylesheet sets
+//   body { font-family: "TiemposText", serif }
+// and reserves Larsseit sans for chrome (thead, tbody td, labels, CTAs). Getting this
+// backwards — sans body, serif headings — is what made the portal read as product UI
+// rather than as their editorial voice. Weights go to 600 because the serif now has to
+// carry emphasis in running text as well as light display headlines.
+const display = Newsreader({
+  subsets: ['latin'],
+  variable: '--font-display',
+  weight: ['300', '400', '500', '600'],
+  display: 'swap',
+})
 
-import SEO from "../next-seo.config";
-
-import Loader from "../components/_shared/Loader";
-
-import ThemeProvider from "../components/theme/theme-provider";
-import QuerylessAssistant from "../components/queryless/QuerylessAssistant";
-
-import { Inter, Montserrat, Poppins } from "next/font/google";
-import { cn } from "@/lib/utils";
-import { useEffect } from "react";
-import { useRouter } from "next/router";
-
-const poppins = Poppins({
-  subsets: ["latin"],
-  weight: ["400", "700"],
-  variable: "--font-poppins",
-});
-
-const montserrat = Montserrat({
-  subsets: ["latin"],
-  variable: "--font-montserrat"
-});
-
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter"
-});
-
-const GA_TRACKING_ID = process.env.NEXT_PUBLIC_GA_TRACKING_ID ?? '';
-
-const handleRouteChange = (url: string) => {
-  (window as any).gtag?.("config", GA_TRACKING_ID, {
-    page_path: url,
-  });
-};
-
-
-function MyApp({ Component, pageProps }: AppProps) {
-  const theme = pageProps.theme || "lighter";
-  const router = useRouter();
-
-  useEffect(() => {
-    if (!GA_TRACKING_ID || GA_TRACKING_ID === '') return;
-    router.events.on("routeChangeComplete", handleRouteChange);
-    return () => {
-      router.events.off("routeChangeComplete", handleRouteChange);
-    };
-  }, [router.events]);
+export default function App({ Component, pageProps }: AppProps) {
   return (
-    <div
-      id="app-shell"
-      className={cn(poppins.variable, montserrat.variable, inter.variable)}
-    >
-      <ThemeProvider themeName={theme}>
-        <DefaultSeo {...SEO} />
-        <Loader />
+    // font-display, not font-sans: the serif is the base reading face (see above).
+    // Chrome that should stay sans opts in with `font-sans` (Navbar, Footer, form
+    // controls, data grids, .eyebrow labels).
+    <div id="app-shell" className={`${sans.variable} ${display.variable} font-display`}>
+      <Layout>
         <Component {...pageProps} />
-        <QuerylessAssistant />
-      </ThemeProvider>
+      </Layout>
+      <QuerylessAssistant />
     </div>
-  );
+  )
 }
-
-export default MyApp;

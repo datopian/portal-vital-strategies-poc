@@ -1,3 +1,4 @@
+// @ts-nocheck -- vendored from PortalJS Cloud default template; kept as-is
 import React, {
   createContext,
   Dispatch,
@@ -30,6 +31,8 @@ interface DataStateContextProps {
     direction: "asc" | "desc";
   } | null;
   isSettingsDropdownOpen: boolean;
+  loading: boolean;
+  error: string | null;
   columns: string[];
   paginatedData: any[];
   totalPages: number;
@@ -72,6 +75,8 @@ export const DataStateProvider = ({
   const [isSettingsDropdownOpen, setIsSettingsDropdownOpen] = useState(false);
 
   const [rowsPerPage, setRowsPerPage] = useState(10);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   const setTableData = (stringData) => {
     const result: any = parseData(stringData);
@@ -83,7 +88,7 @@ export const DataStateProvider = ({
     if (debounceTimeoutRef.current) clearTimeout(debounceTimeoutRef.current);
     debounceTimeoutRef.current = setTimeout(() => {
       setGlobalFilter(value);
-    }, 1000);
+    }, 300);
   };
 
   const toggleSettingsDropdown = () => {
@@ -122,19 +127,28 @@ export const DataStateProvider = ({
     });
   };
   const fetchData = async () => {
+    setLoading(true);
+    setError(null);
     try {
       const response = await fetch(dataUrl);
       if (!response.ok) {
-        throw new Error("Network response was not ok");
+        throw new Error(`The server responded with ${response.status} ${response.statusText}.`);
       }
       const csvText = await response.text();
       const parsedData = parseData(csvText);
       setData(parsedData.data);
       setVisibleColumns(Object.keys(parsedData.data[0] || {}));
     } catch (err) {
-      throw new Error(err.message);
-      //setError(err.message); // Handle errors (e.g., network issues)
-      // setLoading(false);
+      // Surface the failure as state instead of throwing, so a failed preview
+      // shows a message rather than crashing the whole page.
+      setError(
+        err?.message === "Failed to fetch"
+          ? "Couldn't reach the data file. It may be unavailable or blocked by the host."
+          : err?.message || "Something went wrong loading this preview."
+      );
+      setData([]);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -162,7 +176,6 @@ export const DataStateProvider = ({
     if (
       globalFilter &&
       !Object.values(row).some((value) => {
-        console.log(value);
         return value
           ?.toString()
           .toLowerCase()
@@ -227,6 +240,8 @@ export const DataStateProvider = ({
     globalFilter,
     sortConfig,
     isSettingsDropdownOpen,
+    loading,
+    error,
     columns,
     paginatedData,
     totalPages,

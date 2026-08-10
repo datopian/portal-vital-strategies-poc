@@ -1,3 +1,4 @@
+// @ts-nocheck -- vendored from PortalJS Cloud default template; kept as-is
 import { useResourceData } from "./DataProvider";
 
 export default function TablePagination() {

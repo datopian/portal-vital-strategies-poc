@@ -1,3 +1,4 @@
+// @ts-nocheck -- vendored from PortalJS Cloud default template; kept as-is
 import { useEffect, useState } from "react";
 import { useResourceData } from "./DataProvider";
 import { CheckIcon, XMarkIcon } from "@heroicons/react/20/solid";

@@ -1,0 +1,98 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Their default page ground is explicitly white (`.theme--white .main, body .main`),
+   with themed bands layered on top — not an unstyled browser default. Setting it here
+   means a section with no ground of its own sits on a deliberate white. */
+body {
+  background-color: #ffffff;
+}
+
+/* Display headings mirror vitalstrategies.org's Tiempos headline / Larsseit body
+   pairing. Their headline rules run font-weight 200–400 with line-height ≈ font-size
+   and letter-spacing 0 to -0.01em, so the weight is forced back down here: Tailwind's
+   `font-bold` on a heading is off-brand, and pages use it liberally.
+
+   Only h1 is styled by tag: an h1 is always a page title. h2 is NOT — the portal uses
+   it for small UI labels too (a chart card title, a "3 Resources" sub-head), and their
+   sub-headings are sans 600, not serif. So display h2s opt in with `font-display`
+   instead of every h2 being dragged onto the serif. */
+h1 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  line-height: 1.06;
+}
+
+/* Section titles that opt into the display face keep the same light-serif treatment. */
+.font-display {
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+/* Small uppercase sans label — their signature eyebrow (Larsseit 600–900, uppercase,
+   letter-spacing .05–.08em, usually coral or gold). */
+.eyebrow {
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+}
+
+/* Their signature link hover: a 2px CORAL underline held well off the baseline, with
+   the text itself going indigo — not a colour swap. */
+.brand-underline:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-decoration-color: #ff5054;
+  text-underline-offset: 6px;
+  color: #131e87;
+}
+
+/* Queryless drawer: when open (body.queryless-drawer-open, toggled by the
+   assistant), shrink the app shell so page content is pushed left instead of
+   being covered. Only on lg+ where the 560px drawer leaves room; on smaller
+   screens the drawer is full-width and overlays as before. */
+#app-shell {
+  transition: margin-right 0.3s ease;
+}
+@media (min-width: 1024px) {
+  body.queryless-drawer-open #app-shell {
+    margin-right: 560px;
+  }
+}
+
+/* rc-slider (numeric column range filter) recolored from its default blue to
+   the brand coral (#ff5054). */
+.rc-slider-track {
+  background-color: #ff5054 !important;
+}
+.rc-slider-handle {
+  border-color: #ff5054 !important;
+  opacity: 1;
+}
+.rc-slider-handle:hover,
+.rc-slider-handle-click-focused:focus {
+  border-color: #e5383c !important;
+}
+.rc-slider-handle:active,
+.rc-slider-handle-dragging.rc-slider-handle-dragging.rc-slider-handle-dragging {
+  border-color: #ff5054 !important;
+  box-shadow: 0 0 0 5px rgba(255, 80, 84, 0.2) !important;
+}
+.rc-slider-dot-active {
+  border-color: #ff5054 !important;
+}
+
+/* Drawer slides in from the right, in step with the content shift above. */
+@keyframes queryless-enter {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
