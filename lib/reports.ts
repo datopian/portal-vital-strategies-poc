@@ -1,4 +1,4 @@
-// Data stories — markdown narrative with charts that are computed from the catalog,
+// Reports — markdown narrative with charts that are computed from the catalog,
 // not typed in by the author.
 //
 // Modelled on the reports in portaljs-research (markdown + inline chart components),
@@ -7,15 +7,15 @@
 // keep and the columns to plot, and this module resolves it against the published CSV at
 // request time. Consequences:
 //
-//   - a story cannot drift from the data: there are no numbers in the prose layer to go
+//   - a report cannot drift from the data: there are no numbers in the prose layer to go
 //     stale when a dataset is re-ingested;
 //   - the row filter is explicit and visible to the reader, which matters for this
 //     catalog — the STEPS files carry Estimated / Lower Bound / Upper Bound rows for
 //     every breakdown, so a chart that forgets to pin `Type of indicator` silently
 //     averages an estimate together with its own confidence bounds;
-//   - authoring needs no React. A story is one .md file.
+//   - authoring needs no React. A report is one .md file.
 //
-// Story format — frontmatter, then prose, with fenced ```chart blocks anywhere in it:
+// Report format — frontmatter, then prose, with fenced ```chart blocks anywhere in it:
 //
 //   ```chart
 //   dataset: tobacco-use
@@ -37,9 +37,9 @@ import Papa from 'papaparse'
 import { ckan, fetchResourceText } from './ckan'
 import type { ChartSpec } from '../components/BarChart'
 
-const STORIES_DIR = join(process.cwd(), 'content', 'stories')
+const REPORTS_DIR = join(process.cwd(), 'content', 'reports')
 
-export type StoryMeta = {
+export type ReportMeta = {
   slug: string
   title: string
   date: string
@@ -49,7 +49,7 @@ export type StoryMeta = {
 
 // A resolved chart: the spec to render plus what it was drawn from, so the rendered
 // figure can state its own provenance.
-export type StoryChart = {
+export type ReportChart = {
   kind: 'chart'
   spec: ChartSpec
   title: string
@@ -57,17 +57,17 @@ export type StoryChart = {
   datasetSlug: string
   datasetTitle: string
   href: string
-  // Set when the block could not be resolved. The story still renders; the figure is
+  // Set when the block could not be resolved. The report still renders; the figure is
   // replaced by a visible notice rather than a blank gap or a crash.
   error?: string
 }
-export type StoryProse = { kind: 'prose'; markdown: string }
-export type StoryBlock = StoryProse | StoryChart
+export type ReportProse = { kind: 'prose'; markdown: string }
+export type ReportBlock = ReportProse | ReportChart
 
-export type Story = { meta: StoryMeta; blocks: StoryBlock[] }
+export type Report = { meta: ReportMeta; blocks: ReportBlock[] }
 
 // ── frontmatter ────────────────────────────────────────────────────────────────
-// Minimal parser: `key: value` and `- item` lists. Enough for the fields a story
+// Minimal parser: `key: value` and `- item` lists. Enough for the fields a report
 // declares, and avoids a dependency for a format this small.
 function parseFrontmatter(raw: string): { data: Record<string, string | string[]>; body: string } {
   const match = raw.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/)
@@ -161,9 +161,9 @@ const leadingNum = (s: string): number => {
 }
 
 // Resolve one chart block against the published CSV. Never throws: a failure becomes an
-// error on the returned block so one bad chart cannot take a story page down.
-async function resolveChart(block: ChartBlockSpec): Promise<StoryChart> {
-  const base: StoryChart = {
+// error on the returned block so one bad chart cannot take a report page down.
+async function resolveChart(block: ChartBlockSpec): Promise<ReportChart> {
+  const base: ReportChart = {
     kind: 'chart',
     spec: { categories: [], series: [] },
     title: block.title,
@@ -223,8 +223,8 @@ async function resolveChart(block: ChartBlockSpec): Promise<StoryChart> {
 }
 
 // ── public API ─────────────────────────────────────────────────────────────────
-function readStoryFile(slug: string): { meta: StoryMeta; body: string } | null {
-  const path = join(STORIES_DIR, `${slug}.md`)
+function readReportFile(slug: string): { meta: ReportMeta; body: string } | null {
+  const path = join(REPORTS_DIR, `${slug}.md`)
   if (!existsSync(path)) return null
   const { data, body } = parseFrontmatter(readFileSync(path, 'utf8'))
   return {
@@ -239,22 +239,22 @@ function readStoryFile(slug: string): { meta: StoryMeta; body: string } | null {
   }
 }
 
-export function listStories(): StoryMeta[] {
-  if (!existsSync(STORIES_DIR)) return []
-  return readdirSync(STORIES_DIR)
+export function listReports(): ReportMeta[] {
+  if (!existsSync(REPORTS_DIR)) return []
+  return readdirSync(REPORTS_DIR)
     .filter((f) => f.endsWith('.md'))
-    .map((f) => readStoryFile(f.replace(/\.md$/, ''))?.meta)
-    .filter((m): m is StoryMeta => Boolean(m))
+    .map((f) => readReportFile(f.replace(/\.md$/, ''))?.meta)
+    .filter((m): m is ReportMeta => Boolean(m))
     .sort((a, b) => (b.date || '').localeCompare(a.date || ''))
 }
 
-export async function getStory(slug: string): Promise<Story | null> {
-  const file = readStoryFile(slug)
+export async function getReport(slug: string): Promise<Report | null> {
+  const file = readReportFile(slug)
   if (!file) return null
 
   // Split the body on ```chart fences into alternating prose and chart blocks.
   const parts = file.body.split(/```chart\r?\n([\s\S]*?)```/g)
-  const blocks: StoryBlock[] = []
+  const blocks: ReportBlock[] = []
   for (let i = 0; i < parts.length; i++) {
     const chunk = parts[i]
     if (i % 2 === 0) {

@@ -10,7 +10,7 @@ export type ChartSpec = {
   unitSuffix?: string // appended to value labels, e.g. "M"
   unitPrefix?: string // prepended to value labels, e.g. "$"
   // 'dark' (default) renders white text/gridlines for dark panels; 'light'
-  // renders dark text for use on white story cards.
+  // renders dark text for use on white panels.
   theme?: 'dark' | 'light'
   // A single-series chart whose panel already has a title does not need a legend
   // restating it. Defaults to showing one, as multi-series charts need it.

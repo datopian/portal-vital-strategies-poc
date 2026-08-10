@@ -1,27 +1,35 @@
 import Head from 'next/head'
 import Link from 'next/link'
 import type { GetServerSideProps } from 'next'
-import { listStories, type StoryMeta } from '../../lib/stories'
+import { listReports, type ReportMeta } from '../../lib/reports'
 
-type Props = { stories: StoryMeta[] }
+type Props = { reports: ReportMeta[] }
 
 export const getServerSideProps: GetServerSideProps<Props> = async () => ({
-  props: { stories: listStories() },
+  props: { reports: listReports() },
 })
 
+// timeZone: 'UTC' matters. A frontmatter date is date-only ("2026-08-10"), which
+// Date parses as UTC midnight; formatting that in a negative-offset zone renders the
+// previous day, so every report was displaying one day early.
 function fmtDate(iso: string): string {
   if (!iso) return ''
   const d = new Date(iso)
   return Number.isNaN(d.getTime())
     ? ''
-    : d.toLocaleDateString('en-GB', { year: 'numeric', month: 'long', day: 'numeric' })
+    : d.toLocaleDateString('en-GB', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+        timeZone: 'UTC',
+      })
 }
 
-export default function Stories({ stories }: Props) {
+export default function Reports({ reports }: Props) {
   return (
     <>
       <Head>
-        <title>Data stories — Vital Strategies Data Portal</title>
+        <title>Reports — Vital Strategies Data Portal</title>
         <meta
           name="description"
           content="Short written analyses of the data in this portal, with charts computed from the published datasets."
@@ -33,27 +41,27 @@ export default function Stories({ stories }: Props) {
           <nav className="mb-3 font-sans text-sm text-gray-500">
             <Link href="/" className="hover:text-brand">Home</Link>
             <span className="mx-2">/</span>
-            <span className="text-gray-700">Data stories</span>
+            <span className="text-gray-700">Reports</span>
           </nav>
           <p className="eyebrow text-brand-red">Analysis</p>
-          <h1 className="mt-4 text-4xl leading-[1.05] text-ink sm:text-5xl">Data stories</h1>
+          <h1 className="mt-4 text-4xl leading-[1.05] text-ink sm:text-5xl">Reports</h1>
           <p className="mt-5 max-w-2xl text-lg text-gray-600">
             Short written analyses of what the datasets in this portal actually show. Every
-            chart is computed from the published data when the page loads, so a story cannot
+            chart is computed from the published data when the page loads, so a report cannot
             drift from the catalog it draws on.
           </p>
         </div>
       </div>
 
       <div className="mx-auto max-w-6xl px-4 py-20">
-        {stories.length === 0 ? (
-          <p className="text-gray-500">No stories published yet.</p>
+        {reports.length === 0 ? (
+          <p className="text-gray-500">No reports published yet.</p>
         ) : (
           <div className="grid gap-x-12 sm:grid-cols-2">
-            {stories.map((s) => (
+            {reports.map((s) => (
               <Link
                 key={s.slug}
-                href={`/stories/${s.slug}`}
+                href={`/reports/${s.slug}`}
                 className="group border-t-2 border-gray-200 py-6 transition-colors hover:border-brand-red"
               >
                 {s.date && (

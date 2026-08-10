@@ -14,8 +14,7 @@ import {
 } from '../lib/ckan'
 import { CircleStackIcon, Squares2X2Icon, BuildingLibraryIcon } from '@heroicons/react/24/outline'
 import Hero, { type HeroStat } from '../components/Hero'
-import { buildHeroChart, type HeroChart } from '../lib/heroChart'
-import { listStories, type StoryMeta } from '../lib/stories'
+import { listReports, getReport, type ReportMeta, type ReportChart } from '../lib/reports'
 import DatasetCard from '../components/DatasetCard'
 import BrowseCard from '../components/BrowseCard'
 import SectionHeading from '../components/SectionHeading'
@@ -31,8 +30,10 @@ type Props = {
   programmes: Facet[]
   publishers: Facet[]
   recent: Card[]
-  hero: HeroChart | null
-  stories: StoryMeta[]
+  // The featured report: its metadata plus the first chart from its body, so the
+  // homepage shows the report's own visual rather than a separately-maintained one.
+  featured: { meta: ReportMeta; chart: ReportChart | null } | null
+  reports: ReportMeta[]
 }
 
 export const getServerSideProps: GetServerSideProps<Props> = async () => {
@@ -51,11 +52,28 @@ export const getServerSideProps: GetServerSideProps<Props> = async () => {
     .slice(0, 6)
   // Real numbers from a real dataset, read out of the DataStore at request time.
   // Returns null rather than throwing, so a backend hiccup costs the chart, not the page.
-  const hero = await buildHeroChart()
-  return { props: { total: count, programmes, publishers, recent, hero, stories: listStories().slice(0, 2) } }
+  // Feature the most recent report, and lift its first chart onto the homepage.
+  const all = listReports()
+  let featured: Props['featured'] = null
+  if (all.length) {
+    const full = await getReport(all[0].slug)
+    const firstChart = full?.blocks.find((b): b is ReportChart => b.kind === 'chart' && !b.error) ?? null
+    featured = { meta: all[0], chart: firstChart }
+  }
+  return {
+    props: {
+      total: count,
+      programmes,
+      publishers,
+      recent,
+      featured,
+      // The remaining reports, so the featured one is not listed twice.
+      reports: all.slice(1, 3),
+    },
+  }
 }
 
-export default function Home({ total, programmes, publishers, recent, hero, stories }: Props) {
+export default function Home({ total, programmes, publishers, recent, featured, reports }: Props) {
   const stats: HeroStat[] = [
     { value: String(total), label: 'Datasets', icon: CircleStackIcon },
     { value: String(programmes.length), label: 'Programme areas', icon: Squares2X2Icon },
@@ -80,64 +98,67 @@ export default function Home({ total, programmes, publishers, recent, hero, stor
         stats={stats}
       />
 
-      {/* Featured finding — the chart used to be crammed beside the hero copy. Given its
-          own full-bleed band it reads as a story, which is how their story-cluster and
-          promotion-module sections work. */}
-      {hero && (
+      {/* Featured report. This band used to show a standalone chart maintained separately
+          from the reports; it now features an actual report and lifts the first chart out
+          of its body, so there is one place a finding is authored. */}
+      {featured && (
         <section className="bg-ground-darkblue text-white">
           <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 lg:grid-cols-2 lg:py-20">
             <div>
-              <p className="eyebrow text-brand-red">Featured finding</p>
+              <p className="eyebrow text-brand-red">Featured report</p>
               <h2 className="font-display mt-4 text-3xl leading-tight text-white sm:text-4xl">
-                {hero.title}
+                {featured.meta.title}
               </h2>
-              <p className="mt-3 text-base text-white/70">{hero.subtitle}</p>
+              <p className="mt-4 text-base leading-relaxed text-white/75">{featured.meta.summary}</p>
               <Link
-                href={hero.sourceHref}
+                href={`/reports/${featured.meta.slug}`}
                 className="mt-6 inline-block border-b border-brand-green pb-1 font-sans text-base font-semibold text-white hover:text-brand-green"
               >
-                Explore {hero.sourceName} &rarr;
+                Read the report &rarr;
               </Link>
             </div>
-            {/* The chart carries its own title, scope note and source line, so it reads
-                on its own if it is ever lifted out of this section. */}
-            <figure className="bg-ground-cream p-6">
-              {/* Hierarchy: title dominant, subtitle quieter. The subtitle was styled
-                  with `.eyebrow` (uppercase, bold, letterspaced) — a LABEL style, which
-                  belongs above a title, not below it, and which made the subheading read
-                  heavier than the heading. */}
-              <figcaption className="mb-5">
-                <h3 className="font-display text-2xl leading-tight text-ink">{hero.chartTitle}</h3>
-                <p className="mt-2 font-sans text-sm leading-snug text-gray-500">{hero.chartNote}</p>
-              </figcaption>
-              <BarChart {...hero.spec} theme="light" />
-              <p className="mt-3 font-sans text-xs text-gray-500">
-                Source:{' '}
-                <Link href={hero.sourceHref} className="font-medium text-brand hover:underline">
-                  {hero.sourceName}
-                </Link>
-              </p>
-            </figure>
+            {featured.chart && (
+              <figure className="bg-ground-cream p-6">
+                <figcaption className="mb-5">
+                  <h3 className="font-display text-2xl leading-tight text-ink">
+                    {featured.chart.title}
+                  </h3>
+                  {featured.chart.note && (
+                    <p className="mt-2 font-sans text-sm leading-snug text-gray-500">
+                      {featured.chart.note}
+                    </p>
+                  )}
+                </figcaption>
+                <BarChart {...featured.chart.spec} theme="light" />
+                <p className="mt-3 font-sans text-xs text-gray-500">
+                  Computed from{' '}
+                  <Link href={featured.chart.href} className="font-medium text-brand hover:underline">
+                    {featured.chart.datasetTitle}
+                  </Link>{' '}
+                  when this page loaded.
+                </p>
+              </figure>
+            )}
           </div>
         </section>
       )}
 
-      {/* Data stories — narrative analysis, above the browse surfaces because it is the
+      {/* Reports — narrative analysis, above the browse surfaces because it is the
           most immediately readable thing the portal offers. */}
-      {stories.length > 0 && (
+      {reports.length > 0 && (
         <section className="bg-ground-white text-ink">
           <div className="mx-auto max-w-6xl px-4 py-20">
             <SectionHeading
-              title="Data stories"
+              title="Reports"
               subtitle="Short analyses of what these datasets show, with charts computed from the published data."
-              linkHref="/stories"
-              linkLabel="All data stories"
+              linkHref="/reports"
+              linkLabel="All reports"
             />
             <div className="grid gap-x-12 sm:grid-cols-2">
-              {stories.map((s) => (
+              {reports.map((s) => (
                 <Link
                   key={s.slug}
-                  href={`/stories/${s.slug}`}
+                  href={`/reports/${s.slug}`}
                   className="group border-t-2 border-gray-200 py-6 transition-colors hover:border-brand-red"
                 >
                   <span className="font-display block text-2xl leading-tight text-ink transition-colors group-hover:text-brand">

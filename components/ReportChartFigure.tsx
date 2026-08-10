@@ -1,13 +1,13 @@
 import Link from 'next/link'
 import BarChart from './BarChart'
-import type { StoryChart } from '../lib/stories'
+import type { ReportChart } from '../lib/reports'
 
-// A chart inside a data story: title, scope note, the chart, and where it came from.
+// A chart inside a report: title, scope note, the chart, and where it came from.
 // Same anatomy as the homepage featured chart, so a figure reads the same wherever it
 // appears — and always carries its own provenance.
-export default function StoryChartFigure({ chart }: { chart: StoryChart }) {
+export default function ReportChartFigure({ chart }: { chart: ReportChart }) {
   if (chart.error) {
-    // A story is prose plus data; if the data cannot be read, say so in place rather
+    // A report is prose plus data; if the data cannot be read, say so in place rather
     // than leaving a gap the reader will misread as a design flourish.
     return (
       <aside className="my-8 border-l-2 border-brand-red bg-ground-cream p-5 font-sans text-sm text-ink">

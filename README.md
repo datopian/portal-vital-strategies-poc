@@ -117,7 +117,7 @@ source**, so there were never any bytes to migrate.
 | Catalog / search | `/search` | `pages/search.tsx` |
 | Programme areas | `/programmes` | `pages/programmes.tsx` |
 | Publishers | `/publishers` | `pages/publishers.tsx` |
-| Data stories | `/stories`, `/stories/[slug]` | `pages/stories/` |
+| Reports | `/reports`, `/reports/[slug]` | `pages/reports/` |
 | About | `/about` | `pages/about.tsx` |
 | Dataset | `/<owner>/<slug>` | `pages/[owner]/[slug].tsx` |
 | Queryless proxy | `/api/queryless-chat` | `pages/api/queryless-chat.ts` |
@@ -125,9 +125,19 @@ source**, so there were never any bytes to migrate.
 All catalog pages use `getServerSideProps` and read CKAN at request time, so the portal
 never needs a rebuild when the catalog changes.
 
-### The hero chart
+### The featured report
 
-`lib/heroChart.ts` plots a real finding from a real dataset — tobacco smoking prevalence
+The homepage features the most recent report and lifts the **first chart out of its body**,
+rather than maintaining a separate homepage chart. There is therefore one place a finding is
+authored: the report. `lib/heroChart.ts` used to hold that separate chart and has been
+removed.
+
+The reports list below the featured band skips the featured report, so it is never shown
+twice.
+
+### The hero chart (removed)
+
+Historical note — `lib/heroChart.ts` plotted a real finding from a real dataset — tobacco smoking prevalence
 by age band from the STEPS Bangladesh survey — parsed from the resource's CSV file at
 request time and linked back to the dataset page. It replaced a datasets-per-programme-area
 chart, which was a chart about the catalog's own metadata and told a visitor nothing.
@@ -146,11 +156,11 @@ names the dataset slug, resource, indicator and breakdown. Two things to know if
 hero renders single-column without the chart panel. Verified by pointing it at a
 missing dataset: the page still returns 200 with the rest of the content intact.
 
-## Data stories (`content/stories/*.md`)
+## Reports (`content/reports/*.md`)
 
 Markdown narrative with charts, in the spirit of the reports in `portaljs-research` — with
 one deliberate difference. There, each chart is a hand-written spec function per report.
-Here a chart is a **declarative block** and `lib/stories.ts` resolves it against the
+Here a chart is a **declarative block** and `lib/reports.ts` resolves it against the
 published CSV at request time:
 
 ```chart
@@ -167,29 +177,29 @@ where:
 sort: numeric
 ```
 
-Why declarative rather than per-story code:
+Why declarative rather than per-report code:
 
-- **A story cannot drift from the data.** No figures are typed into the prose layer, so a
-  re-ingest cannot leave a story quoting numbers the catalog no longer holds.
+- **A report cannot drift from the data.** No figures are typed into the prose layer, so a
+  re-ingest cannot leave a report quoting numbers the catalog no longer holds.
 - **The row filter is visible to the reader**, which matters in this catalog. The STEPS
   files store Estimated / Lower Bound / Upper Bound rows for *every* breakdown, so a chart
   that forgets `Type of indicator: Estimated` silently averages an estimate with its own
   confidence bounds. That is not hypothetical — it is exactly what the AI assistant did
   when asked for the same chart.
-- **Authoring needs no React.** A story is one `.md` file; adding one requires no code
+- **Authoring needs no React.** A report is one `.md` file; adding one requires no code
   change and no rebuild (content is read per request).
 
 A block that cannot be resolved renders an in-place notice naming the problem, and the rest
-of the story still renders — verified by pointing a block at a nonexistent dataset.
+of the report still renders — verified by pointing a block at a nonexistent dataset.
 
-Two stories ship with the portal, both grounded in figures verified against source:
+Two reports ship with the portal, both grounded in figures verified against source:
 `who-smokes-in-bangladesh` and `same-illness-different-care`.
 
 **Note on the natality data:** its `Rate` column is a share within a dimension that the
 obvious filters do not pin — some years carry two rows for the same apparent selection, and
 `Births` reads `100` in some years and an 88.9/11.1 split in others. A year-by-year chart
 off that column would be wrong. It needs the extra dimension identified before it can carry
-a story.
+a report.
 
 ## Queryless
 
@@ -315,7 +325,7 @@ two-column dashboard. What changed:
 | Closing CTA | inset card | full-bleed indigo band with a coral button |
 
 **There is no photography, and that is a decision, not an omission.** Their homepage runs
-21 `<picture>`/`<source>` elements — story clusters, a video feed. Rather than hotlink
+21 `<picture>`/`<source>` elements — report clusters, a video feed. Rather than hotlink
 their CDN media or drop in stock, this portal commits to a type-led reading of the brand:
 large light serif, coral rules and eyebrows, indigo and cream bands. If programme
 photography is approved later, the natural slots are the programme rows, the featured-

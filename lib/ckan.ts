@@ -189,7 +189,7 @@ export const ckan = {
 }
 
 // Fetch a resource file by URL and return its raw text. Server-side only (used in
-// getStaticProps by the story data layer). Returns null on any failure so callers
+// getStaticProps and by the report chart loader). Returns null on any failure so callers
 // can degrade gracefully instead of failing the whole build.
 export async function fetchResourceText(url: string): Promise<string | null> {
   try {
@@ -214,7 +214,7 @@ export async function fetchResourceBytes(url: string): Promise<ArrayBuffer | nul
 }
 
 // Find the first resource on a dataset matching one of the given formats (case-
-// insensitive), returning its download URL. Used by story loaders to locate the
+// insensitive), returning its download URL. Used by report loaders to locate the
 // CSV/XLSX behind a curated dataset slug.
 export async function findResourceUrl(
   slug: string,

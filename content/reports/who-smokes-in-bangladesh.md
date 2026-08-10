@@ -37,7 +37,7 @@ The gap between the youngest and the highest band is about eleven percentage poi
 oldest working-age adults are roughly half again as likely to smoke as those in their late
 twenties. The slight fall after 65 is the kind of shape that can reflect either people
 quitting or a survivorship effect; the survey cannot distinguish between the two, and this
-story will not pretend otherwise.
+report will not pretend otherwise.
 
 ## Almost entirely men
 

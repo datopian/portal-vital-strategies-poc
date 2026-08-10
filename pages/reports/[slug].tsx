@@ -3,21 +3,21 @@ import Link from 'next/link'
 import type { GetServerSideProps } from 'next'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
-import { getStory, type Story } from '../../lib/stories'
+import { getReport, type Report } from '../../lib/reports'
 import { ckan } from '../../lib/ckan'
-import StoryChartFigure from '../../components/StoryChartFigure'
+import ReportChartFigure from '../../components/ReportChartFigure'
 
 type RelatedDataset = { slug: string; title: string; href: string }
-type Props = { story: Story; related: RelatedDataset[] }
+type Props = { report: Report; related: RelatedDataset[] }
 
 export const getServerSideProps: GetServerSideProps<Props> = async ({ params }) => {
-  const story = await getStory(String(params?.slug))
-  if (!story) return { notFound: true }
+  const report = await getReport(String(params?.slug))
+  if (!report) return { notFound: true }
 
-  // Resolve the related datasets to real titles and URLs, so a story never links to a
+  // Resolve the related datasets to real titles and URLs, so a report never links to a
   // slug that has since been renamed or removed.
   const related: RelatedDataset[] = []
-  for (const slug of story.meta.relatedDatasets) {
+  for (const slug of report.meta.relatedDatasets) {
     try {
       const pkg = await ckan.getDatasetDetails(slug)
       related.push({
@@ -29,19 +29,27 @@ export const getServerSideProps: GetServerSideProps<Props> = async ({ params }) 
       // Left out rather than rendered as a dead link.
     }
   }
-  return { props: { story, related } }
+  return { props: { report, related } }
 }
 
+// timeZone: 'UTC' matters. A frontmatter date is date-only ("2026-08-10"), which
+// Date parses as UTC midnight; formatting that in a negative-offset zone renders the
+// previous day, so every report was displaying one day early.
 function fmtDate(iso: string): string {
   if (!iso) return ''
   const d = new Date(iso)
   return Number.isNaN(d.getTime())
     ? ''
-    : d.toLocaleDateString('en-GB', { year: 'numeric', month: 'long', day: 'numeric' })
+    : d.toLocaleDateString('en-GB', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+        timeZone: 'UTC',
+      })
 }
 
-export default function StoryPage({ story, related }: Props) {
-  const { meta, blocks } = story
+export default function ReportPage({ report, related }: Props) {
+  const { meta, blocks } = report
   return (
     <>
       <Head>
@@ -49,14 +57,14 @@ export default function StoryPage({ story, related }: Props) {
         <meta name="description" content={meta.summary} />
       </Head>
 
-      {/* Header band: cream, so a story reads as editorial rather than as another
+      {/* Header band: cream, so a report reads as editorial rather than as another
           catalog surface. */}
       <div className="border-b border-sand-300 bg-ground-cream">
         <div className="mx-auto max-w-3xl px-4 py-16">
           <nav className="mb-3 font-sans text-sm text-gray-500">
             <Link href="/" className="hover:text-brand">Home</Link>
             <span className="mx-2">/</span>
-            <Link href="/stories" className="hover:text-brand">Data stories</Link>
+            <Link href="/reports" className="hover:text-brand">Reports</Link>
           </nav>
           <p className="eyebrow text-brand-red">{fmtDate(meta.date) || 'Analysis'}</p>
           <h1 className="mt-4 text-4xl leading-[1.06] text-ink sm:text-5xl">{meta.title}</h1>
@@ -67,7 +75,7 @@ export default function StoryPage({ story, related }: Props) {
       <article className="mx-auto max-w-3xl px-4 py-16">
         {blocks.map((block, i) =>
           block.kind === 'chart' ? (
-            <StoryChartFigure key={i} chart={block} />
+            <ReportChartFigure key={i} chart={block} />
           ) : (
             <div
               key={i}
