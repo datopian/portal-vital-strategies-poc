@@ -15,6 +15,7 @@ import {
 import { CircleStackIcon, Squares2X2Icon, BuildingLibraryIcon } from '@heroicons/react/24/outline'
 import Hero, { type HeroStat } from '../components/Hero'
 import { buildHeroChart, type HeroChart } from '../lib/heroChart'
+import { listStories, type StoryMeta } from '../lib/stories'
 import DatasetCard from '../components/DatasetCard'
 import BrowseCard from '../components/BrowseCard'
 import SectionHeading from '../components/SectionHeading'
@@ -31,6 +32,7 @@ type Props = {
   publishers: Facet[]
   recent: Card[]
   hero: HeroChart | null
+  stories: StoryMeta[]
 }
 
 export const getServerSideProps: GetServerSideProps<Props> = async () => {
@@ -50,10 +52,10 @@ export const getServerSideProps: GetServerSideProps<Props> = async () => {
   // Real numbers from a real dataset, read out of the DataStore at request time.
   // Returns null rather than throwing, so a backend hiccup costs the chart, not the page.
   const hero = await buildHeroChart()
-  return { props: { total: count, programmes, publishers, recent, hero } }
+  return { props: { total: count, programmes, publishers, recent, hero, stories: listStories().slice(0, 2) } }
 }
 
-export default function Home({ total, programmes, publishers, recent, hero }: Props) {
+export default function Home({ total, programmes, publishers, recent, hero, stories }: Props) {
   const stats: HeroStat[] = [
     { value: String(total), label: 'Datasets', icon: CircleStackIcon },
     { value: String(programmes.length), label: 'Programme areas', icon: Squares2X2Icon },
@@ -116,6 +118,35 @@ export default function Home({ total, programmes, publishers, recent, hero }: Pr
                 </Link>
               </p>
             </figure>
+          </div>
+        </section>
+      )}
+
+      {/* Data stories — narrative analysis, above the browse surfaces because it is the
+          most immediately readable thing the portal offers. */}
+      {stories.length > 0 && (
+        <section className="bg-ground-white text-ink">
+          <div className="mx-auto max-w-6xl px-4 py-20">
+            <SectionHeading
+              title="Data stories"
+              subtitle="Short analyses of what these datasets show, with charts computed from the published data."
+              linkHref="/stories"
+              linkLabel="All data stories"
+            />
+            <div className="grid gap-x-12 sm:grid-cols-2">
+              {stories.map((s) => (
+                <Link
+                  key={s.slug}
+                  href={`/stories/${s.slug}`}
+                  className="group border-t-2 border-gray-200 py-6 transition-colors hover:border-brand-red"
+                >
+                  <span className="font-display block text-2xl leading-tight text-ink transition-colors group-hover:text-brand">
+                    {s.title}
+                  </span>
+                  <span className="mt-3 block text-base text-gray-600">{s.summary}</span>
+                </Link>
+              ))}
+            </div>
           </div>
         </section>
       )}

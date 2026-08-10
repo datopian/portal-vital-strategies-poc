@@ -117,6 +117,7 @@ source**, so there were never any bytes to migrate.
 | Catalog / search | `/search` | `pages/search.tsx` |
 | Programme areas | `/programmes` | `pages/programmes.tsx` |
 | Publishers | `/publishers` | `pages/publishers.tsx` |
+| Data stories | `/stories`, `/stories/[slug]` | `pages/stories/` |
 | About | `/about` | `pages/about.tsx` |
 | Dataset | `/<owner>/<slug>` | `pages/[owner]/[slug].tsx` |
 | Queryless proxy | `/api/queryless-chat` | `pages/api/queryless-chat.ts` |
@@ -144,6 +145,51 @@ names the dataset slug, resource, indicator and breakdown. Two things to know if
 `buildHeroChart()` never throws — on any failure it logs and returns `null`, and the
 hero renders single-column without the chart panel. Verified by pointing it at a
 missing dataset: the page still returns 200 with the rest of the content intact.
+
+## Data stories (`content/stories/*.md`)
+
+Markdown narrative with charts, in the spirit of the reports in `portaljs-research` — with
+one deliberate difference. There, each chart is a hand-written spec function per report.
+Here a chart is a **declarative block** and `lib/stories.ts` resolves it against the
+published CSV at request time:
+
+```chart
+dataset: tobacco-use
+resource: STEPS BD Tobacco Use
+title: Adults who currently smoke tobacco
+note: Estimated prevalence by age band, % of adults
+category: Age Group
+value: Percentage
+where:
+  Indicator: Percentage who currently smoke tobacco
+  Type of indicator: Estimated
+  Demographic Group: Age Group
+sort: numeric
+```
+
+Why declarative rather than per-story code:
+
+- **A story cannot drift from the data.** No figures are typed into the prose layer, so a
+  re-ingest cannot leave a story quoting numbers the catalog no longer holds.
+- **The row filter is visible to the reader**, which matters in this catalog. The STEPS
+  files store Estimated / Lower Bound / Upper Bound rows for *every* breakdown, so a chart
+  that forgets `Type of indicator: Estimated` silently averages an estimate with its own
+  confidence bounds. That is not hypothetical — it is exactly what the AI assistant did
+  when asked for the same chart.
+- **Authoring needs no React.** A story is one `.md` file; adding one requires no code
+  change and no rebuild (content is read per request).
+
+A block that cannot be resolved renders an in-place notice naming the problem, and the rest
+of the story still renders — verified by pointing a block at a nonexistent dataset.
+
+Two stories ship with the portal, both grounded in figures verified against source:
+`who-smokes-in-bangladesh` and `same-illness-different-care`.
+
+**Note on the natality data:** its `Rate` column is a share within a dimension that the
+obvious filters do not pin — some years carry two rows for the same apparent selection, and
+`Births` reads `100` in some years and an 88.9/11.1 split in others. A year-by-year chart
+off that column would be wrong. It needs the extra dimension identified before it can carry
+a story.
 
 ## Queryless
 

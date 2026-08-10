@@ -13,6 +13,7 @@ import {
 
 const NAV = [
   { href: '/search', label: 'Datasets' },
+  { href: '/stories', label: 'Data stories' },
   { href: '/programmes', label: 'Programme areas' },
   { href: '/publishers', label: 'Publishers' },
   { href: '/about', label: 'About' },
