@@ -41,16 +41,18 @@ export default function Hero({
     // alternating rhythm. Both of those were previous wrong readings.
     <section className="bg-ground-blue text-white">
       <div className="mx-auto max-w-6xl px-4 py-20 lg:py-28">
+        <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,32rem)] lg:gap-14">
+          <div>
         {/* Gold reads better than coral on the indigo ground; both are their accents. */}
         <p className="eyebrow text-brand-green">{eyebrow}</p>
         {/* Their headline sizes: ~56-82px on desktop. leading-[1.02] matches their
             line-height ≈ font-size headline rule. */}
-        <h1 className="mt-5 max-w-4xl text-4xl leading-[1.05] text-white sm:text-5xl lg:text-[3.25rem] lg:leading-[1.06]">
+        <h1 className="mt-5 text-4xl leading-[1.05] text-white sm:text-5xl lg:text-[3.25rem] lg:leading-[1.06]">
           {statement}
         </h1>
-        <p className="mt-7 max-w-2xl text-lg text-white/80 lg:text-xl">{description}</p>
+        <p className="mt-7 max-w-xl text-lg text-white/80 lg:text-xl">{description}</p>
 
-        <div className="mt-10 max-w-xl">
+        <div className="mt-10 max-w-lg">
           <SearchBar placeholder="Search datasets" />
         </div>
 
@@ -64,6 +66,38 @@ export default function Hero({
               {q}
             </Link>
           ))}
+        </div>
+          </div>
+
+          {/* Two square photo panels stepped diagonally. Square corners and hard edges
+              match the brand; no rounding, no shadow.
+
+              The diagonal only applies from `lg` up: on narrow screens a staircase would
+              leave a tall empty cell, so below `lg` the panels sit side by side in one row.
+              Images are self-hosted square crops of the client's own photography (see the
+              README) rather than hotlinks, so the hero cannot break if the source moves. */}
+          <div className="grid grid-cols-2 gap-4 lg:grid-cols-3 lg:gap-6">
+            <figure className="col-start-1 row-start-1 m-0 lg:col-end-3">
+              <img
+                src="/hero-safe-streets.webp"
+                alt="A community health worker talking with parents and schoolchildren on a residential street during safe-streets data collection in León."
+                width={900}
+                height={900}
+                className="aspect-square w-full object-cover"
+                loading="eager"
+              />
+            </figure>
+            <figure className="col-start-2 row-start-1 m-0 lg:col-start-2 lg:col-end-4 lg:row-start-2">
+              <img
+                src="/hero-reimagine-public-health.webp"
+                alt="Public health officials in discussion around a meeting table, beside a Vital Strategies “Reimagine Public Health” banner."
+                width={900}
+                height={900}
+                className="aspect-square w-full object-cover"
+                loading="lazy"
+              />
+            </figure>
+          </div>
         </div>
 
         {/* Stats as large figures on a coral-ruled row — their numbers are display-scale,
