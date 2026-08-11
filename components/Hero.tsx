@@ -40,8 +40,8 @@ export default function Hero({
     // white h1 at 52px. So the blue is the HERO ONLY — not the page, and not a band in an
     // alternating rhythm. Both of those were previous wrong readings.
     <section className="bg-ground-blue text-white">
-      <div className="mx-auto max-w-6xl px-4 py-20 lg:py-28">
-        <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,32rem)] lg:gap-14">
+      <div className="mx-auto max-w-6xl px-4 py-16 lg:py-20">
+        <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:gap-14">
           <div>
         {/* Gold reads better than coral on the indigo ground; both are their accents. */}
         <p className="eyebrow text-brand-green">{eyebrow}</p>
@@ -69,8 +69,11 @@ export default function Hero({
         </div>
           </div>
 
-          {/* Two square photo panels stepped diagonally. Square corners and hard edges
-              match the brand; no rounding, no shadow.
+          {/* Two square photo panels stepped diagonally, overlapping at the corner. The
+              upper-left panel sits under the lower-right one, which carries a blue ring in
+              the hero's own ground colour so the overlap reads as a deliberate offset
+              rather than two images colliding. Square corners and hard edges throughout —
+              no rounding, no shadow.
 
               The diagonal only applies from `lg` up: on narrow screens a staircase would
               leave a tall empty cell, so below `lg` the panels sit side by side in one row.
@@ -87,7 +90,7 @@ export default function Hero({
                 loading="eager"
               />
             </figure>
-            <figure className="col-start-2 row-start-1 m-0 lg:col-start-2 lg:col-end-4 lg:row-start-2">
+            <figure className="relative z-10 col-start-2 row-start-1 m-0 lg:col-start-2 lg:col-end-4 lg:row-start-2 lg:-mb-20 lg:-translate-x-12 lg:-translate-y-20 lg:outline lg:outline-[6px] lg:outline-ground-blue">
               <img
                 src="/hero-reimagine-public-health.webp"
                 alt="Public health officials in discussion around a meeting table, beside a Vital Strategies “Reimagine Public Health” banner."
