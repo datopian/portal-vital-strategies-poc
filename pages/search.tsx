@@ -235,9 +235,8 @@ export default function Search({ datasets, programmes, publishers, formats }: Pr
             <span className="mx-2">/</span>
             <span className="text-gray-700">Datasets</span>
           </nav>
-          <p className="eyebrow text-brand-red">Catalog</p>
-          <h1 className="mt-4 text-4xl leading-[1.05] text-ink sm:text-5xl">Datasets</h1>
-          <p className="mt-1 text-base text-gray-500 sm:text-sm">
+          <h1 className="text-4xl leading-[1.05] text-ink sm:text-5xl">Datasets</h1>
+          <p className="mt-5 max-w-2xl text-lg text-gray-600">
             {datasets.length} public health datasets, served live from the programme data catalog.
           </p>
         </div>
