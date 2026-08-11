@@ -40,7 +40,7 @@ export default function Navbar() {
             >
               PortalJS
             </a>{' '}
-            demo · open public health data
+            demo · Vital Strategies Open Health Data
           </span>
           <div className="flex shrink-0 items-center gap-4 pl-4">
             <a href="https://www.vitalstrategies.org" target="_blank" rel="noreferrer" className="hidden text-white/80 hover:text-white sm:inline">
