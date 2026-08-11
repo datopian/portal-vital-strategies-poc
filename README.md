@@ -132,8 +132,9 @@ rather than maintaining a separate homepage chart. There is therefore one place 
 authored: the report. `lib/heroChart.ts` used to hold that separate chart and has been
 removed.
 
-The reports list below the featured band skips the featured report, so it is never shown
-twice.
+The reports list below the featured band shows **every** report, including the featured one
+— the featured band is a promotion, not a listing. "Recently updated" sits directly after
+Reports, so the two content-led sections are adjacent and the browse surfaces follow.
 
 ### The hero chart (removed)
 

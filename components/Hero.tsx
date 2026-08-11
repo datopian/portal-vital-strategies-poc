@@ -75,11 +75,11 @@ export default function Hero({
               rather than two images colliding. Square corners and hard edges throughout —
               no rounding, no shadow.
 
-              The diagonal only applies from `lg` up: on narrow screens a staircase would
-              leave a tall empty cell, so below `lg` the panels sit side by side in one row.
+              Hidden below `lg`: on a phone the panels pushed the search box and the stats
+              well down the page, and the diagonal only ever applied from `lg` up.
               Images are self-hosted square crops of the client's own photography (see the
               README) rather than hotlinks, so the hero cannot break if the source moves. */}
-          <div className="grid grid-cols-2 gap-4 lg:grid-cols-3 lg:gap-6">
+          <div className="hidden grid-cols-2 gap-4 lg:grid lg:grid-cols-3 lg:gap-6">
             <figure className="col-start-1 row-start-1 m-0 lg:col-end-3">
               <img
                 src="/hero-safe-streets.webp"

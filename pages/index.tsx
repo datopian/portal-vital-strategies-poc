@@ -67,8 +67,9 @@ export const getServerSideProps: GetServerSideProps<Props> = async () => {
       publishers,
       recent,
       featured,
-      // The remaining reports, so the featured one is not listed twice.
-      reports: all.slice(1, 3),
+      // Every report. The featured band above is a promotion, not a listing, so the
+      // featured report appears here too rather than being held back.
+      reports: all,
     },
   }
 }
@@ -172,6 +173,18 @@ export default function Home({ total, programmes, publishers, recent, featured, 
         </section>
       )}
 
+      {/* Recently updated */}
+      <section className="bg-ground-white text-ink">
+        <div className="mx-auto max-w-6xl px-4 py-20">
+          <SectionHeading title="Recently updated" linkHref="/search" linkLabel="All datasets" />
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {recent.map((d) => (
+              <DatasetCard key={`${d.namespace}/${d.slug}`} dataset={d} />
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* Browse by programme area (CKAN group) */}
       <section className="mx-auto max-w-6xl bg-ground-white px-4 py-20 text-ink">
         <SectionHeading
@@ -199,18 +212,6 @@ export default function Home({ total, programmes, publishers, recent, featured, 
           <div className="grid gap-x-12 sm:grid-cols-2">
             {publishers.map((p) => (
               <BrowseCard key={p.slug} facet={p} axis="publisher" />
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Recently updated */}
-      <section className="bg-ground-white text-ink">
-        <div className="mx-auto max-w-6xl px-4 py-20">
-          <SectionHeading title="Recently updated" linkHref="/search" linkLabel="All datasets" />
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {recent.map((d) => (
-              <DatasetCard key={`${d.namespace}/${d.slug}`} dataset={d} />
             ))}
           </div>
         </div>
