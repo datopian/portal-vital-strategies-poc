@@ -78,7 +78,11 @@ function FacetList({
       active ? 'bg-brand/10 font-medium text-brand' : 'text-gray-600 hover:bg-gray-100'
     }`
   return (
-    <fieldset className="font-sans">
+    // min-w-0 is load-bearing: a <fieldset> has a UA default of `min-width: min-content`,
+    // so it refuses to shrink below its longest child. The long publisher name pushed this
+    // fieldset 27px wider than the 256px sidebar column, overhanging the others, and the
+    // label's `truncate` never engaged because the box grew instead of clipping.
+    <fieldset className="min-w-0 font-sans">
       <legend className="mb-2 text-sm font-semibold text-gray-700">{legend}</legend>
       <div className="space-y-1">
         <button onClick={() => onSelect('')} className={rowClass(selected === '')}>
@@ -282,7 +286,7 @@ export default function Search({ datasets, programmes, publishers, formats }: Pr
               onToggleExpanded={() => setShowAllPublishers((v) => !v)}
             />
 
-            <fieldset>
+            <fieldset className="min-w-0">
               <legend className="mb-2 text-sm font-semibold text-gray-700">Format</legend>
               <div className="flex flex-wrap gap-2">
                 {(showAllFormats ? formats : formats.slice(0, FACET_LIMIT)).map((f) => (
@@ -310,7 +314,7 @@ export default function Search({ datasets, programmes, publishers, formats }: Pr
             </fieldset>
 
             {allTags.length > 0 && (
-              <fieldset>
+              <fieldset className="min-w-0">
                 <legend className="mb-2 text-sm font-semibold text-gray-700">Tags</legend>
                 <div className="flex flex-wrap gap-2">
                   {(showAllTags ? allTags : allTags.slice(0, FACET_LIMIT)).map((t) => (
